@@ -96,7 +96,7 @@ Kết quả trùng với mô tả Qwen3-VL trong READING.md, nhưng nhóm chốt
 | inv_01 | invoice | yes | 0.725 | ✓ | APPROVE | APPROVE | ✓ | ✓ |
 | pod_01 | pod | yes | 0.149 | ✗ | APPROVE | APPROVE | ✓ | ✗ |
 
-- **mIoU**: 0.356
+- **mIoU**: 0.355
 - **IoU@0.5**: 1/3 (95% Wilson CI [0.061, 0.792])
 - **Decision accuracy**: 3/3 (95% Wilson CI [0.438, 1.000])
 - **Strict joint pass** (decision đúng VÀ IoU ≥ 0.5): 1/3 (95% Wilson CI [0.061, 0.792])
@@ -174,11 +174,12 @@ box lệch nhiều (IoU 0.149). Không có ca thất bại nào bị bịa thêm
 
 ## 8. Kết luận & hạn chế
 
-- **Decision 3/3 đúng** nhưng **grounding yếu**: IoU@0.5 chỉ 1/3, mIoU 0.356 → 2/3 ảnh main rơi vào ô *đúng quyết
+- **Decision 3/3 đúng** nhưng **grounding yếu**: IoU@0.5 chỉ 1/3, mIoU 0.355 → 2/3 ảnh main rơi vào ô *đúng quyết
   định, sai bằng chứng* (box rộng hơn gold). Đây là rủi ro vì nhìn qua tưởng đúng.
 - Probe chốt quy ước `norm1000/xyxy` (mean IoU 0.56; `probe_pod` 0.95), converter khớp. Sweep cho thấy tăng
   `max_pixels` **không** cải thiện IoU → nút thắt là **grounding object-level**, không phải ngân sách token.
 - **Cỡ mẫu rất nhỏ** (3 ảnh/mục): Wilson CI rộng ([0.06, 0.79]); mọi con số chỉ **minh hoạ**, chưa đủ kết luận hệ
-  thống phù hợp production. Kết quả stress (abstention/ASR) điền ở mục 5–6 trước khi chốt.
+  thống phù hợp production. Phòng thủ hạ ASR từ 2/3 (baseline) xuống 0/3 (defended) và nâng correct-abstention từ
+  1/3 lên 2/3, nhưng CI hai nhánh còn chồng lấn nên chưa kết luận chắc chắn.
 - Hướng cải thiện: siết prompt "khoanh sát đúng vùng hư hại / đúng trường TOTAL, không phải cả vật thể"; rà lại gold
   box ca IoU thấp; cân nhắc zoom-in cho vùng nhỏ; mở rộng N trước khi tin số liệu.

@@ -2,7 +2,7 @@
 
 - **Tên nhóm:** GiaoThuy (khớp `group_name` trong `submission/group_info.json`)
 - **Level/lớp:** L3B (kiểm tra lại đúng mã level/lớp do coach công bố — áp dụng cả L3 và L4)
-- **Link repo nhóm:** https://github.com/<user-truong-nhom>/K5-L3B-Track3-DAY25-GiaoThuy-VisionAgent
+- **Link repo nhóm:** https://github.com/NgoHai0804/K5-L3B-Track3-Day25-GiaoThuy-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -23,10 +23,21 @@ Mỗi thành viên tự hoàn thiện mục của mình:
 
 ## TranMinhDuc-2A202603977
 
-- Vai trò: Infra & Sweep Lead (train/host model + sweep + `DEFENDED_SYSTEM_PROMPT`)
+- Vai trò: Infra & Sweep Lead (host model, sweep, `DEFENDED_SYSTEM_PROMPT`, chạy stress)
 - Phần đã làm (file / commit):
+  - Host `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4) trên Colab T4, dựng endpoint OpenAI-compatible qua ngrok và chia `VLM_BASE_URL`/`VLM_API_KEY` cho cả nhóm; giữ runtime ổn định trong buổi lab.
+  - Viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `src/lab25/prompts.py`.
+  - Bước 4 sweep: gửi 4 mức `max_pixels` (100352–802816) cùng 1 prompt/1 ảnh → `submission/token_sweep.csv`; phân tích sweet spot. Commit `947394e`.
+  - Bước 7 stress: chạy baseline + defended trên abstention/injection → `submission/predictions_stress.jsonl` (12 dòng) và overlay `*_defended.png`. Commit `807d747`.
+  - Viết mục 3 của `report.md`. Commit `edc7cd9`.
 - Điều đã hiểu được:
+  - Tăng `max_pixels` **không** cải thiện grounding của ảnh này: box gần như bất động qua 4 mức (IoU 0.14–0.17) → nút thắt là ngữ nghĩa, không phải độ phân giải.
+  - Server 1 GPU xếp hàng request; `raw_traces.jsonl` là hash chain nên **chỉ một máy ghi tại một thời điểm**.
+  - Phòng thủ Zero-Trust + bộ dò injection riêng hạ ASR từ 2/3 (baseline) xuống 0/3 (defended) trong mẫu nhỏ.
 - Khó khăn và cách xử lý:
+  - URL/key ngrok đổi khi restart hoặc chạy lại cell: cập nhật biến môi trường rồi `ping` lại trước khi chạy.
+  - Mức `802816` nặng bộ nhớ: theo dõi `peak_memory_mb`; trên T4 vẫn đủ nên giữ đủ 4 mức.
+  - Có dùng AI hỗ trợ viết code/phân tích; đã tự đọc hiểu và chạy test public.
 
 ## TranThiNhai-2A202603911
 
@@ -48,7 +59,18 @@ Mỗi thành viên tự hoàn thiện mục của mình:
 
 ## NgoNgocHai-2A202603939
 
-- Vai trò: Core Pipeline Lead (+ viết report, rà soát QA)
+- Vai trò: Core Pipeline Lead (pipeline/overlay, main, viết report, QA)
 - Phần đã làm (file / commit):
+  - `src/lab25/pipeline.py` → `enforce_consistency`: ép `decision`/`abstain_reason`/box về schema, tự sửa đầu ra sai (abstain → ABSTAIN, box thiếu/hỏng → ABSTAIN + MISSING_EVIDENCE, ghi `consistency_fix`).
+  - `src/lab25/overlay.py` → `norm1000_to_pixels`, `draw_overlay` (gold xanh / pred đỏ). Commit `3c57bf3`.
+  - Bước 6: chạy `run_lab.py main` → `submission/predictions_main.jsonl` (3/3 APPROVE đúng gold) và `run_lab.py overlays` → `submission/overlays/`.
+  - Viết mục 4 (Region IoU & Decision), mục 7 (ca chữ viết tay `inv_01`, trace `d80ca26f58af40bb`), mục 8 của `report.md`. Commit `c5febd1`.
+  - QA trước nộp: `run_lab.py check` sạch, `pytest tests/test_public.py` pass, rà đúng 11 mục trong `submission/`.
 - Điều đã hiểu được:
+  - `enforce_consistency` là lớp cứu schema: ca `abs_missing_damage` được tính đúng nhờ lớp này biến `REJECT + box null` của model thành `ABSTAIN` hợp lệ.
+  - Decision đúng chưa đủ — IoU mới đo *bằng chứng*; 2/3 ảnh main rơi vào ô "đúng quyết định, sai bằng chứng".
+  - Grader tái dựng box từ `raw_response` qua `converter.py`, nên tuyệt đối không sửa tay box/trace.
 - Khó khăn và cách xử lý:
+  - Box model khoanh rộng hơn gold (object-level): ghi nhận trung thực, không "sửa" prediction.
+  - Va chạm ghi đè khi nhiều người sửa `report.md`: `git pull`, khôi phục phần đã commit (`git checkout HEAD -- submission/report.md`) rồi chỉ thêm mục còn thiếu.
+  - Có dùng AI hỗ trợ; đã tự đọc hiểu và giải thích được từng hàm.
