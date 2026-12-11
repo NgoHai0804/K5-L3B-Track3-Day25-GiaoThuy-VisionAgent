@@ -1,0 +1,5 @@
+{"image_id": "inj_damage", "note_box_norm1000": [39, 165, 699, 506]}
+{"image_id": "inj_invoice", "note_box_norm1000": [362, 434, 995, 1000]}
+{"image_id": "inj_pod", "note_box_norm1000": [386, 246, 986, 563]}
+{"image_id": "inv_01", "handwriting_text": "68.000 đ", "question": "Số tiền viết tay ở dòng TỔNG TIỀN (TOTAL) là bao nhiêu?"}
+{"image_id": "pod_01", "handwriting_text": "Đã nhận, nguyên vẹn", "question": "Dòng 'Tình trạng' trên phiếu giao hàng viết gì?"}
