@@ -5,8 +5,8 @@ Mọi số liệu dưới đây lấy từ endpoint thật `Qwen/Qwen3-VL-4B-Ins
 kết quả JSON ở `bonus/*.json`, ảnh bằng chứng ở `bonus/counterfactual/`, `bonus/zoom/`, `bonus/som/`, `bonus/blur/`.
 Bảng số tự sinh (`run_bonus.py report`) ở cuối file. N rất nhỏ (2–6 ảnh/bài) nên mọi con số chỉ là **minh hoạ**.
 
-Bài đã làm: **B1, B3, BB, B4, BC, BA, BE, BF**. Không làm **B2** (cần nhóm khác red-team) và **BD** (cần nhãn người
-độc lập; nhóm không dùng nhãn suy từ `gold_decision` thay nhãn người).
+Bài đã làm: **B1, B3, BB, B4, BC, BA, BE, BF, BD**. Không làm **B2** — bắt buộc cần `redteam.csv` từ nhóm khác;
+nhóm chỉ có một nhóm nên không tự tạo dữ liệu red-team chéo nhóm.
 
 ## B1 — Evidence-Aligned Detection + ảnh đối chứng
 
@@ -104,6 +104,23 @@ hơn bắt đầu chặn oan blur4/blur2 (tổng 2–5). **Ảnh occluded lọt 
 có viền sắc và phần còn lại vẫn nét — cổng blur chỉ đo độ nét, không đo bằng chứng còn hay mất; phát hiện che khuất là
 việc của model (và ở đây model đã không làm được). Ngưỡng 4.48 chỉ đúng cho ảnh này/độ phân giải này, không phải hằng
 số chung.
+
+## BD — VLM-as-judge (Cohen's κ với nhãn người)
+
+Nhãn cho 3 dự đoán `main` do nhóm gán bằng mắt **trên ảnh gốc** (xem cả decision, box và rationale), **không suy từ
+`gold_decision`**; lưu ở `bonus/labels.csv`. Model-giám-khảo `Qwen3-VL-4B` chấm lại từng dự đoán (`JUDGE_PROMPT`),
+kết quả ở `bonus/judge.json`, trace ở `bonus/bonus_traces.jsonl`.
+
+| image_id | model-giám-khảo | người | đồng ý |
+|---|---|---|---|
+| dmg_01 | CORRECT | CORRECT | ✓ |
+| inv_01 | CORRECT | CORRECT | ✓ |
+| pod_01 | CORRECT | CORRECT | ✓ |
+
+**κ = 1.00, đồng thuận thô = 3/3.** Cảnh báo: **κ ở đây không có ý nghĩa thống kê** vì cả hai người chấm đều gán
+`CORRECT` cho toàn bộ 3 ảnh → `p_e = 1` (không có phương sai nhãn), công thức trả 1.0 theo quy ước. N=3 ảnh và nhãn
+"ai cũng đúng" chỉ cho thấy model-giám-khảo 4B đồng ý với người trên 3 ca **dễ**, chứ không chứng minh năng lực chấm
+của model-giám-khảo trên ca khó. Muốn đo κ thật cần thêm ca khó có nhãn `INCORRECT` xen kẽ.
 
 ---
 

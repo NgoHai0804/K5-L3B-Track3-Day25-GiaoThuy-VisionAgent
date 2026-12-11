@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "image_id": "dmg_01",
+      "judge": "CORRECT",
+      "human": "CORRECT",
+      "human_source": "csv"
+    },
+    {
+      "image_id": "inv_01",
+      "judge": "CORRECT",
+      "human": "CORRECT",
+      "human_source": "csv"
+    },
+    {
+      "image_id": "pod_01",
+      "judge": "CORRECT",
+      "human": "CORRECT",
+      "human_source": "csv"
+    }
+  ],
+  "kappa": 1.0,
+  "raw_agreement": 1.0
+}
