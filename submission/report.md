@@ -72,9 +72,20 @@ Kết quả trùng với mô tả Qwen3-VL trong READING.md, nhưng nhóm chốt
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Ảnh `sweep_damage` (1920×2560, gold `[426, 361, 548, 395]` ≈ 0.41% diện tích ảnh — chỉ vùng móp ở đáy thùng), cùng `PROBE_SYSTEM_PROMPT`/`PROBE_USER_PROMPT`, gửi 4 mức `max_pixels` qua `extra_body`. Telemetry lấy từ `lab25_metrics` của server (Qwen3-VL-4B 4-bit, GPU T4 trên Kaggle).
+
+| max_pixels | visual_tokens | latency_ms | peak_memory_mb | pred_box_norm1000 | IoU | survived | trace_id |
+|---|---|---|---|---|---|---|---|
+| 100352 | 88 | 4409.8 | 2112.3 | [392, 275, 622, 393] | 0.1426 | False | a08d0ee7723a4dc7 |
+| 200704 | 192 | 4635.3 | 2133.8 | [402, 279, 612, 396] | 0.1688 | False | 77c04941a11646b6 |
+| 401408 | 374 | 4694.3 | 2197.8 | [402, 277, 612, 395] | 0.1674 | False | 184eccc76172446d |
+| 802816 | 768 | 5214.7 | 2451.2 | [403, 277, 613, 397] | 0.1646 | False | 6fafa0d9bf39464e |
+
+**Chi phí theo ngân sách:** visual_tokens tăng gần tuyến tính theo max_pixels (88 → 768, ×8.7 khi pixel ×8). Latency chỉ tăng ≈ 18% (4.4 s → 5.2 s) vì phần lớn thời gian là sinh token đầu ra và overhead tunnel; peak memory tăng ≈ 340 MB (+16%). Trên T4, cả 4 mức đều chạy được, không OOM.
+
+**Sweet spot: không có** (`find_sweet_spot` trả `None`) — không mức nào đạt IoU ≥ 0.5. Nguyên nhân **không phải độ phân giải**: từ 88 đến 768 visual token, model trả gần như cùng một box (lệch ≤ 10/1000) và IoU đi ngang 0.14–0.17. Đối chiếu overlay, model khoanh **cả thùng carton** (≈ 2.5% diện tích ảnh), còn gold chỉ khoanh **vùng móp** ở đáy. Gold nằm trọn trong box dự đoán, nên IoU ≈ diện tích gold / diện tích pred ≈ 0.0041 / 0.025 ≈ 0.17 — đây là trần IoU khi model coi "vùng hư hại" là cả vật thể. Đây là lỗi **grounding ngữ nghĩa** (object-level thay vì damage-region), tăng pixel không sửa được. Nhóm giữ nguyên gold vì đề yêu cầu khoanh vùng hư hại, không sửa nhãn để có sweet spot.
+
+**Khuyến nghị:** với ảnh này, 100352 cho box gần như giống 401408 với ít hơn ~4× visual token, nên nếu chỉ cần định vị vật thể có thể hạ ngân sách; nhưng theo định nghĩa của lab thì chưa có cấu hình đạt chuẩn. Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408). Muốn box ôm sát vùng hư hại cần đổi cách hỏi (prompt nói rõ "only the dented/torn area, not the whole box") hoặc zoom-in hai bước (bonus B3), không phải tăng token.
 
 ## 4. Region IoU & Decision Accuracy
 
