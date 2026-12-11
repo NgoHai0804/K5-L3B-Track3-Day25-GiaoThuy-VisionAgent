@@ -6,7 +6,8 @@ Script chấm của TA import file này và kiểm tra nó khớp với conventi
 """
 
 # Kết quả thăm dò trên Qwen3-VL-4B (xem convention_probe.json -> inferred_scale / inferred_order).
-# Mặc định theo tài liệu Qwen3-VL; XÁC NHẬN LẠI bằng convention_probe.json của nhóm rồi cập nhật.
+# Đã xác nhận bằng convention_probe.json của nhóm: norm1000/xyxy mean IoU 0.5616
+# (giả thuyết tốt thứ hai norm1000/yxyx chỉ 0.1486).
 INFERRED_SCALE = "norm1000"  # "norm1000" | "relative01" | "absolute_pixels"
 INFERRED_ORDER = "xyxy"      # "xyxy" | "yxyx"
 
