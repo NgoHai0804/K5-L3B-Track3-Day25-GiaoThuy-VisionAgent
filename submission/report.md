@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Nhóm:** GiaoThuy (khớp `group_name` trong group_info.json)  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -12,10 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Trần Minh Đức | 2A202603977 | Infra & Sweep Lead | Train/host model Colab T4, chia endpoint/API key, Bước 4 sweep; phần Stress & QA: `DEFENDED_SYSTEM_PROMPT` + chạy Bước 7 stress |
+| Trần Thị Nhài | 2A202603911 | Data & Probe Lead | 13 ảnh BYOD + che PII + gán nhãn gold box, `geometry.py` (kể cả `wilson_ci`), Bước 3 probe + `converter.py` |
+| Ngô Ngọc Hải | 2A202603939 | Core Pipeline Lead | `enforce_consistency`, main + overlay, mục 7 handwriting; phần Stress & QA: viết report + rà soát QA |
 
 ## 1. Dataset (BYOD)
 
