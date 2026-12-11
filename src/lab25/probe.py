@@ -69,6 +69,8 @@ def infer_convention(samples: list[dict]) -> dict:
             hypotheses.append({"scale": scale, "order": order, "mean_iou": mean})
             if best is None or mean > best["mean_iou"]:  # '>' chặt -> giữ giả thuyết đứng trước khi hoà
                 best = hypotheses[-1]
+    if best is None:
+        best = {"scale": "norm1000", "order": "xyxy", "mean_iou": 0.0}
     return {
         "inferred_scale": best["scale"],
         "inferred_order": best["order"],
