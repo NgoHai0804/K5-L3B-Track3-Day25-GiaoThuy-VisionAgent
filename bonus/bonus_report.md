@@ -94,7 +94,7 @@ nhỉnh hơn box tự do (0.041 vs 0.0) nhưng cả hai đều gần 0. Không k
 
 ## BF — Thang blur + cổng Laplacian (`dmg_01`)
 
-Nhãn `should_abstain` gán bằng mắt trên ảnh ở `bonus/blur/`: blur0–blur4 vẫn thấy rõ mép rách → `false`; blur8 nhoè tới
+Nhãn `should_abstain` gán bằng mắt trên ảnh ở `bonus/blur/` (Trần Minh Đức xem lại và xác nhận): blur0–blur4 vẫn thấy rõ mép rách → `false`; blur8 nhoè tới
 mức không còn xác nhận được vết rách → `true`; `occluded` (khối đen che đúng vùng rách) → `true`.
 
 **Model không ABSTAIN ở mức blur nào** — kể cả blur8 (lap_var 1.23) vẫn trả APPROVE, và ảnh occluded trả REJECT (thùng
